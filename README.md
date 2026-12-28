@@ -4,8 +4,7 @@
 ![Language](https://img.shields.io/github/languages/top/opiumpibble/laura)
 ![Last Commit](https://img.shields.io/github/last-commit/opiumpibble/laura)
 
-> **(NOTE: THIS BUILD WAS TESTED AND MADE FOR MY PC: GTX 1660 6GB, 16 GB RAM, WIN10, DRIVER 621.57, XEON E5-2640 V3)**
-> **(ANY READY-MADE SETTINGS IN SETTINGS.INI WERE MADE ENTIRELY FOR MY CONFIGURATION)**
+> **NOTE: THIS BUILD WAS TESTED IN: GTX 1660 SUPER 6GB, 16 GB RAM, WIN10, DRIVER 621.57, RYZEN 5 5600G)**
 
 > **Cards:** NVIDIA GTX 16 / RTX: [LAURA v1.1.2](https://github.com/nogueiraaaabb/aura/releases/tag/v1.1.2) · AMD RX 6000+: [LAURA AMD v1.1.2](https://github.com/nogueiraaaabb/aura/releases/tag/v1.1.2-amd)
 >
