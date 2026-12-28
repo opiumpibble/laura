@@ -1,20 +1,16 @@
 # LAURA
 
-![License](https://img.shields.io/github/license/opiumpibble/laura)
-![Language](https://img.shields.io/github/languages/top/opiumpibble/laura)
-![Last Commit](https://img.shields.io/github/last-commit/opiumpibble/laura)
-
 > **NOTE: THIS BUILD WAS TESTED IN: GTX 1660 SUPER 6GB, 16 GB RAM, WIN10, DRIVER 621.57, RYZEN 5 5600G)**
 
-> **Cards:** NVIDIA GTX 16 / RTX: [LAURA v1.1.2](https://github.com/nogueiraaaabb/aura/releases/tag/v1.1.2) · AMD RX 6000+: [LAURA AMD v1.1.2](https://github.com/nogueiraaaabb/aura/releases/tag/v1.1.2-amd)
+> **Cards:** NVIDIA GTX 16 / RTX: LAURA v1.1.2 · AMD RX 6000+: LAURA AMD v1.1.2
 >
 > **Not supported:** RX 580 / RX 570, GTX 10xx, CPUs without AVX2.
 >
-> The v1.1.x engine is in the [`laura-engine`](https://github.com/nogueiraaaabb/aura/tree/aura-engine) branch.
+> The v1.1.x engine is in the laura-engine branch.
 
 ## About the project
 
-**LAURA** is a fork of [larp](https://github.com/larpcity/larp), the Xbox Series to Windows Direct3D 12 compatibility layer, with additions from other community projects. It is made for **NVIDIA GeForce GTX 16 series** cards (DXR tier 1.0, no hardware ray tracing).
+**LAURA** is a fork of larp, the Xbox Series to Windows Direct3D 12 compatibility layer, with additions from other community projects. It is made for **NVIDIA GeForce GTX 16 series** cards (DXR tier 1.0, no hardware ray tracing).
 
 LAURA contains **no game files, code or assets**, and no shader or pipeline cache: each PC builds its own on the first start.
 
@@ -32,14 +28,14 @@ LAURA contains **no game files, code or assets**, and no shader or pipeline cach
 
 ## Credits
 
-LAURA is a fork of [larp](https://github.com/larpcity/larp), with additions from other community projects. Reference to [AURA v1.1.2](https://github.com/nogueiraaaabb/aura/releases/tag/v1.1.2) by nogueiraaaabb.
+LAURA is a fork of larp, with additions from other community projects. Reference to LAURA v1.1.2 by nogueiraaaabb.
 
 LAURA is not affiliated with any of the projects above.
 
 ## How to contribute
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for pull request rules, code style, and how to submit changes.
+See CONTRIBUTING.md for pull request rules, code style, and how to submit changes.
 
 ## License
 
-[GPL-3.0-or-later](./LICENSE).
+GPL-3.0-or-later.
