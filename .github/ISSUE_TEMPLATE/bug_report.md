@@ -1,34 +1,34 @@
 # Bug Report
 
-Ayúdanos a mejorar LAURA reportando este problema.
+Help us improve LAURA by reporting this issue.
 
-## Descripción
+## Description
 
-Breve descripción del bug.
+Brief description of the bug.
 
-## Pasos para reproducir
+## Steps to reproduce
 
-1. Ve a '...'
-2. Haz clic en '....'
-3. Desplázate hasta '....'
-4. Observa el error
+1. Go to '...'
+2. Click on '....'
+3. Scroll down to '....'
+4. Observe the error
 
-## Comportamiento esperado
+## Expected behavior
 
-Qué esperabas que sucediera.
+What you expected to happen.
 
-## Comportamiento actual
+## Actual behavior
 
-Qué sucede realmente.
+What actually happens.
 
-## Información del sistema
+## System information
 
-- **Sistema operativo:** [ej. Windows 10]
-- **Tarjeta gráfica:** [ej. GTX 1660 6GB]
-- **Driver NVIDIA:** [ej. 621.57]
-- **RAM:** [ej. 16 GB]
-- **Procesador:** [ej. Xeon E5-2640 V3]
+- **Operating system:** [e.g. Windows 10]
+- **Graphics card:** [e.g. GTX 1660 6GB]
+- **NVIDIA driver:** [e.g. 621.57]
+- **RAM:** [e.g. 16 GB]
+- **Processor:** [e.g. Xeon E5-2640 V3]
 
-## Contexto adicional
+## Additional context
 
-Agrega cualquier otro contexto sobre el problema aquí.
+Add any other context about the problem here.
