@@ -1,1 +1,47 @@
-IyBMQVVSQQoKPiAqKihOT1RFOiBUSElTIEJVSUxEIFdBUyBURVNURUQgQU5EIE1BREUgRk9SIE1ZIFBDOiBHVFggMTY2MCA2R0IsIDE2IEdCIFJBTSwgV0lOMTAsIERSSVZFUiA2MjEuNTcsIFhFT04gRTUtMjY0MCBWMykqKgo+ICoqKEFOWSBSRUFEWS1NQURFIFNFVFRJTkdTIElOIFNFVFRJTkdTLklOSSBXRVJFIE1BREUgRU5USVJFTFkgRk9SIE1ZIENPTkZJR1VSQVRJT04pKioKCj4gKipDYXJkczoqKiBOVklESUEgR1RYIDE2IC8gUlRYOiBbTEFVUkEgdjEuMS4yXShodHRwczovL2dpdGh1Yi5jb20vbm9ndWVpcmFhYWFiYi9hdXJhL3JlbGVhc2VzL3RhZy92MS4xLjIpIMK3IEFNRCBSWCA2MDAwKzogW0xBVVJBIEFNRCB2MS4xLjJdKGh0dHBzOi8vZ2l0aHViLmNvbS9ub2d1ZWlyYWFhYWJiL2F1cmEvcmVsZWFzZXMvdGFnL3YxLjEuMi1hbWQpCj4KPiAqKk5vdCBzdXBwb3J0ZWQ6KiogUlggNTgwIC8gUlggNTcwLCBHVFggMTB4eCwgQ1BVcyB3aXRob3V0IEFWWDIuCj4KPiBUaGUgdjEuMS54IGVuZ2luZSBpcyBpbiB0aGUgW2BsYXVyYS1lbmdpbmVgXShodHRwczovL2dpdGh1Yi5jb20vbm9ndWVpcmFhYWFiYi9hdXJhL3RyZWUvYXVyYS1lbmdpbmUpIGJyYW5jaC4KCioqTEFVUkEqKiBpcyBhIGZvcmsgb2YgW2xhcnBdKGh0dHBzOi8vZ2l0aHViLmNvbS9sYXJwY2l0eS9sYXJwKSwgdGhlIFhib3ggU2VyaWVzIHRvIFdpbmRvd3MgRGlyZWN0M0QgMTIgY29tcGF0aWJpbGl0eSBsYXllciwgd2l0aCBhZGRpdGlvbnMgZnJvbSBvdGhlciBjb21tdW5pdHkgcHJvamVjdHMgKHNlZSBDcmVkaXRzKS4gSXQgaXMgbWFkZSBmb3IgKipOVklESUEgR2VGb3JjZSBHVFggMTYgc2VyaWVzKiogY2FyZHMgKERYUiB0aWVyIDEuMCwgbm8gaGFyZHdhcmUgcmF5IHRyYWNpbmcpLgoKPiBMQVVSQSBjb250YWlucyAqKm5vIGdhbWUgZmlsZXMsIGNvZGUgb3IgYXNzZXRzKiosIGFuZCAqKm5vIHNoYWRlciBvciBwaXBlbGluZSBjYWNoZSoqOiBlYWNoIFBDIGJ1aWxkcyBpdHMgb3duIG9uIHRoZSBmaXJzdCBzdGFydC4KCi0tLQoKIyMgRW5nbGlzaAoKIyMjIFdoYXQgTEFVUkEgY2hhbmdlcwoKfCBBcmVhIHwgV2hhdCBpdCBkb2VzIHwKfC0tLXwtLS18CnwgU29mdHdhcmUgcmF5IHRyYWNpbmcgfCBSdW5zIG9uIERYUiAxLjAgTlZJRElBIGNhcmRzOiByYXkgd2Fsa3MgYWx3YXlzIG1pc3MsIGFuZCB0aGUgNjQgc2hhZGVycyB0aG9zZSBkcml2ZXJzIHJlZnVzZSAoZXJyb3IgYDB4ODAwNzAwNTdgKSBhcmUgbGVmdCBvdXQgfAp8IEludGVyaW9yIGxpZ2h0aW5nIHdpdGhvdXQgUlQgfCBBbWJpZW50IGxpZ2h0IGZvciBpbnRlcmlvcnM7IGEgc3VubGl0IHdpbmRvdyBubyBsb25nZXIgZmxvb2RzIGEgcm9vbSwgbGVzcyBpbmRvb3IgaGF6ZSB8CnwgRnJhbWUgcGFjaW5nIHwgMjAgcmVhbCBmcHMgb24gYW4gZXhhY3QgZ3JpZCB3aXRoIGV2ZW4gcGFjaW5nIChhIGxhdGUgZnJhbWUgbmV2ZXIgc2hvcnRlbnMgdGhlIG5leHQpLiBGcmFtZSBnZW5lcmF0aW9uIGlzIGluY2x1ZGVkIGJ1dCBvZmYgZm9yIG5vdyAoc3RhYmlsaXR5IGZpcnN0KSB8CnwgRHluYW1pYyBkZXRhaWwgZGlzdGFuY2UgfCBPYmplY3QgZGV0YWlsIGRpc3RhbmNlIGZvbGxvd3MgdGhlIHJlYWwgZnJhbWUgcmF0ZSB0byBob2xkIDIwIGZwcyB8CnwgU3RhYmxlIEZQUyBvdmVyIGxvbmcgc2Vzc2lvbnMgfCBPbiBjYXJkcyB1bmRlciAxMCBHQiwgdGhlIG1lbW9yeSBob2xkaW5nIHRoZSBnYW1lJ3MgcmVuZGVyIHRhcmdldHMgaXMga2VwdCBvbiB0aGUgY2FyZCwgc28gRlBTIG5vIGxvbmdlciBjb2xsYXBzZXMgYWZ0ZXIgMTXigJM5MCBtaW51dGVzIHwKfCBOVklESUEgY3Jhc2ggZml4IHwgYGxhdXJhLmNtZGAgY2hlY2tzIHRoZSBOVklESUEgc2hhZGVyIGhlYXAgYW5kIHNldHMgaXQgdG8gMTAyNCBNaUIgKGFza3MgZm9yIGFkbWluaXN0cmF0b3Igb25jZTsgcHJldmVudHMgYDB4ODg3QTAwMDVgKSB8CnwgTG9hZC9zYXZlIGNyYXNoIGZpeCB8IFdoaWxlIHRoZSBnYW1lIGhvbGRzIHBsYXkgZm9yIHN0cmVhbWluZyAobG9hZCwgc2F2ZSwgY3V0c2NlbmUpIHdpdGggaXRzIHN0cmVhbWluZyBtZW1vcnkgZnVsbCwgbWVtb3J5IGlzIGxlbnQgaW5zdGVhZCBvZiByZWZ1c2VkIChubyBgMHg4MDAwMDAwM2AgY3Jhc2gsIG5vIHN0dWNrIHNjcmVlbiBhZnRlciBTYXZlIGdhbWUpIHwKCiMjIyBJbnN0YWxsCjEuIERvd25sb2FkIHRoZSB6aXAgZm9yIHlvdXIgY2FyZCBmcm9tIFtSZWxlYXNlc10oaHR0cHM6Ly9naXRodWIuY29tL25vZ3VlaXJhYWFhYmIvYXVyYS9yZWxlYXNlcykgYW5kIGV4dHJhY3QgYWxsIG9mIGl0IHRvIGEgZm9sZGVyIG9mIHlvdXJzLgoyLiBPcGVuICoqYExhdXJhIExhdW5jaGVyLmV4ZWAqKiBpbiB0aGUgbWFpbiBmb2xkZXIgKHJlcXVpcmVzIC5ORVQgRnJhbWV3b3JrIDQuOCkuCjMuIE9uIHRoZSBmaWxlcyBwYWdlLCBwaWNrIHlvdXIgZ2FtZSdzICoqYGdhbWVfc2NhcmxldHRfbWFzdGVyLmV4ZWAqKiBhbmQgYXBwbHkuCjQuIE5WSURJQSBjYXJkcyB3aXRoIDYgdG8gMTAgR0I6IGluICpTZXR0aW5ncyDihpIgTEFVUkEgdG9vbHMqLCBjbGljayB0aGUgTlZJRElBIGZpeCBvbmNlIChvciBydW4gYGZpeC1udmlkaWEtY3Jhc2gtMTAyNC1BRE1JTi5jbWRgIGFzIGFkbWluaXN0cmF0b3IpLgo1LiBTdGFydCB0aGUgZ2FtZSBmcm9tIHRoZSBob21lIHBhZ2UuIFRoZSBmaXJzdCBzdGFydCBjb21waWxlcyBwaXBlbGluZXMgZm9yIHlvdXIgY2FyZCAoc2xvdywgb25jZSkuCjYuIENvbWluZyBmcm9tIGFub3RoZXIgdmVyc2lvbjoga2VlcCB5b3VyIGBzYXZlc2AgYW5kIGBzZXR0aW5ncy5pbmlgIChpbiBgZGF0YVw3OTUyOTg3QWApLCBkZWxldGUgdGhlIG9sZCBmb2xkZXIsIGV4dHJhY3QgdGhlIG5ldyBvbmUgYW5kIHBhc3RlIGJvdGggYmFjay4KCldpdGhvdXQgdGhlIGxhdW5jaGVyOiBgYmluXGNvbmZpZ3VyZS5jbWRgLCB0aGVuIGBsYXVyYS5jbWRgLgoKLS0tCgpMQVVSQSBpcyBub3QgYWZmaWxpYXRlZCB3aXRoIGFueSBvZiB0aGUgcHJvamVjdHMgYWJvdmUuCgojIyBMaWNlbnNlCltHUEwtMy4wLW9yLWxhdGVyXShMSUNFTlNFKS4K
+# LAURA
+
+> **(NOTE: THIS BUILD WAS TESTED AND MADE FOR MY PC: GTX 1660 6GB, 16 GB RAM, WIN10, DRIVER 621.57, XEON E5-2640 V3)**
+> **(ANY READY-MADE SETTINGS IN SETTINGS.INI WERE MADE ENTIRELY FOR MY CONFIGURATION)**
+
+> **Cards:** NVIDIA GTX 16 / RTX: [LAURA v1.1.2](https://github.com/nogueiraaaabb/aura/releases/tag/v1.1.2) · AMD RX 6000+: [LAURA AMD v1.1.2](https://github.com/nogueiraaaabb/aura/releases/tag/v1.1.2-amd)
+>
+> **Not supported:** RX 580 / RX 570, GTX 10xx, CPUs without AVX2.
+>
+> The v1.1.x engine is in the [`laura-engine`](https://github.com/nogueiraaaabb/aura/tree/aura-engine) branch.
+
+**LAURA** is a fork of [larp](https://github.com/larpcity/larp), the Xbox Series to Windows Direct3D 12 compatibility layer, with additions from other community projects (see Credits). It is made for **NVIDIA GeForce GTX 16 series** cards (DXR tier 1.0, no hardware ray tracing).
+
+> LAURA contains **no game files, code or assets**, and **no shader or pipeline cache**: each PC builds its own on the first start.
+
+---
+
+## English
+
+### What LAURA changes
+
+| Area | What it does |
+|---|---|
+| Software ray tracing | Runs on DXR 1.0 NVIDIA cards: ray walks always miss, and the 64 shaders those drivers refuse (error `0x80070057`) are left out |
+| Interior lighting without RT | Ambient light for interiors; a sunlit window no longer floods a room, less indoor haze |
+| Frame pacing | 20 real fps on an exact grid with even pacing (a late frame never shortens the next). Frame generation is included but off for now (stability first) |
+| Dynamic detail distance | Object detail distance follows the real frame rate to hold 20 fps |
+| Stable FPS over long sessions | On cards under 10 GB, the memory holding the game's render targets is kept on the card, so FPS no longer collapses after 15–90 minutes |
+| NVIDIA crash fix | `laura.cmd` checks the NVIDIA shader heap and sets it to 1024 MiB (asks for administrator once; prevents `0x887A0005`) |
+| Load/save crash fix | While the game holds play for streaming (load, save, cutscene) with its streaming memory full, memory is lent instead of refused (no `0x80000003` crash, no stuck screen after Save game) |
+
+### Install
+1. Download the zip for your card from [Releases](https://github.com/nogueiraaaabb/aura/releases) and extract all of it to a folder of yours.
+2. Open **`Laura Launcher.exe`** in the main folder (requires .NET Framework 4.8).
+3. On the files page, pick your game's **`game_scarlett_master.exe`** and apply.
+4. NVIDIA cards with 6 to 10 GB: in *Settings → LAURA tools*, click the NVIDIA fix once (or run `fix-nvidia-crash-1024-ADMIN.cmd` as administrator).
+5. Start the game from the home page. The first start compiles pipelines for your card (slow, once).
+6. Coming from another version: keep your `saves` and `settings.ini` (in `data\7952987A`), delete the old folder, extract the new one and paste both back.
+
+Without the launcher: `bin\configure.cmd`, then `laura.cmd`.
+
+---
+
+LAURA is not affiliated with any of the projects above.
+
+## License
+[GPL-3.0-or-later](LICENSE).
