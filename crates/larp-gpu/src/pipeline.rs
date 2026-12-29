@@ -16,9 +16,9 @@
 //! our null command-list limits keep from running.
 #![allow(clippy::not_unsafe_ptr_arg_deref)]
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::mem::offset_of;
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::{Arc, LazyLock, Mutex, OnceLock};
 
 use crate::object::{self, E_INVALIDARG, HRESULT, Iid, Object, PIPELINE, Table, This, guid};
 use crate::resource::PAGEABLE_IIDS;
@@ -77,9 +77,112 @@ impl std::fmt::Debug for Shader {
 /// Every container seen, by full content hash.
 static SHADERS: Mutex<Option<HashMap<[u8; 32], Arc<Shader>>>> = Mutex::new(None);
 
+/// Insertion order of cached shader containers, for FIFO eviction when the
+/// cap is hit. Entries are appended only on a cache miss (a new shader
+/// container). Stale keys are pruned during eviction.
+static SHADER_ORDER: Mutex<VecDeque<[u8; 32]>> = Mutex::new(VecDeque::new());
+/// Keys currently tracked in [`SHADER_ORDER`], for O(1) duplicate
+/// detection. A key present here is guaranteed to also be in `SHADERS`.
+static SHADER_SET: LazyLock<Mutex<HashSet<[u8; 32]>>> =
+    LazyLock::new(|| Mutex::new(HashSet::new()));
+
+/// Maximum number of shader containers kept in the dedup cache. When
+/// exceeded, the oldest entries are evicted — but only those whose sole
+/// holder is this cache (`Arc::strong_count() == 1`). A shader still
+/// referenced by a title pipeline (`Pipeline.shaders`), a pending host
+/// pipeline (`Pending.shaders`), or a host pipeline stage
+/// (`Stage.shader`) is never evicted.
+///
+/// The cap is an initial tunable entry-count limit, not a hardware-measured
+/// optimum. Shader containers vary in size from tens of kilobytes to several
+/// megabytes, so 4096 entries is a starting point that should be adjusted
+/// based on observed memory usage in production. It is deliberately a hardcoded
+/// default rather than a `LARP_*` environment variable to avoid env-var sprawl.
+const DEFAULT_MAX_SHADERS: usize = 4096;
+
+fn max_shaders() -> usize {
+    DEFAULT_MAX_SHADERS
+}
+
+/// Evict the oldest shader container entries when the cache exceeds its
+/// cap. An entry is evicted only when this cache is its sole holder
+/// (`Arc::strong_count() == 1`). A shader still referenced by a title
+/// pipeline (`Pipeline.shaders`), a pending host pipeline
+/// (`Pending.shaders`), or a host pipeline stage (`Stage.shader`) is
+/// skipped and requeued at the back. Eviction removes only the dedup
+/// entry: active `Shader` objects stay alive through their other `Arc`
+/// references, and a cache miss on a later lookup simply re-translates
+/// the shader.
+///
+/// If a complete pass over the queue finds every entry still referenced,
+/// eviction stops immediately rather than rotating entries forever. The
+/// cache may temporarily exceed its cap under memory pressure; once some
+/// entries become unreferenced, a subsequent eviction pass brings it back
+/// under the limit.
+fn evict_shaders_if_over_cap() {
+    let limit = max_shaders();
+    if limit == 0 {
+        return;
+    }
+
+    let mut order = SHADER_ORDER.lock().unwrap_or_else(|e| e.into_inner());
+    let mut set = SHADER_SET.lock().unwrap_or_else(|e| e.into_inner());
+    let mut shaders = SHADERS.lock().unwrap_or_else(|e| e.into_inner());
+    let shaders = shaders.as_mut().expect("SHADERS initialized");
+
+    // Prune stale keys (removed from SHADERS by a concurrent path).
+    order.retain(|k| shaders.contains_key(k));
+    set.retain(|k| shaders.contains_key(k));
+
+    // Evict from the front until under the cap, skipping entries still
+    // held by a pipeline or pending host pipeline. Track skipped entries
+    // so we don't rotate forever when everything is still referenced.
+    let mut skipped = 0;
+    while order.len() > limit && skipped < order.len() {
+        if let Some(key) = order.pop_front() {
+            set.remove(&key);
+            if let Some(arc) = shaders.get(&key) {
+                if Arc::strong_count(arc) == 1 {
+                    shaders.remove(&key);
+                    skipped = 0; // Made progress; reset the skip counter
+                } else {
+                    // Still in use: requeue at the back.
+                    order.push_back(key);
+                    set.insert(key);
+                    skipped += 1;
+                }
+            } else {
+                // Key disappeared from SHADERS between prune and get; no progress needed.
+                skipped = 0;
+            }
+        } else {
+            break;
+        }
+    }
+    drop(order);
+    drop(set);
+}
+
+/// Tracks a shader container key for FIFO eviction, called on a cache
+/// miss when a new `Arc<Shader>` is inserted into `SHADERS`.
+fn track_shader_key(key: [u8; 32]) {
+    let mut order = SHADER_ORDER.lock().unwrap_or_else(|e| e.into_inner());
+    let mut set = SHADER_SET.lock().unwrap_or_else(|e| e.into_inner());
+    if set.insert(key) {
+        order.push_back(key);
+    }
+    let over_cap = order.len() > max_shaders();
+    drop(order);
+    drop(set);
+    if over_cap {
+        evict_shaders_if_over_cap();
+    }
+}
+
 /// For the memory lines: containers kept and their bytes, translations
 /// kept and the bytes of their host code. None of them is ever let go.
-static KEPT: [std::sync::atomic::AtomicU64; 4] = [const { std::sync::atomic::AtomicU64::new(0) }; 4];
+static KEPT: [std::sync::atomic::AtomicU64; 4] =
+    [const { std::sync::atomic::AtomicU64::new(0) }; 4];
 
 /// What the shader table keeps in memory: containers and their bytes,
 /// translations and their bytes.
@@ -101,23 +204,35 @@ fn shader(stage: &'static str, bytes: &[u8]) -> Arc<Shader> {
 
 /// `full` was computed from these bytes, not from a pipeline's short recorded name.
 fn shader_hashed(stage: &'static str, bytes: &[u8], full: blake3::Hash) -> Arc<Shader> {
-    let mut shaders = SHADERS.lock().unwrap_or_else(|e| e.into_inner());
-    shaders
-        .get_or_insert_with(HashMap::new)
-        .entry(*full.as_bytes())
-        .or_insert_with(|| {
-            KEPT[0].fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-            KEPT[1].fetch_add(bytes.len() as u64, std::sync::atomic::Ordering::Relaxed);
-            Arc::new(Shader {
-                stage,
-                hash: full.to_hex()[..16].to_owned(),
-                container: bytes.to_vec(),
-                ambient: if stage == "compute" { crate::ambient_rdna1::role(bytes) } else { None },
-                translated: OnceLock::new(),
-                quad: OnceLock::new(),
-            })
-        })
-        .clone()
+    let key = *full.as_bytes();
+    let arc = {
+        let mut shaders = SHADERS.lock().unwrap_or_else(|e| e.into_inner());
+        let map = shaders.get_or_insert_with(HashMap::new);
+        match map.entry(key) {
+            std::collections::hash_map::Entry::Occupied(e) => e.get().clone(),
+            std::collections::hash_map::Entry::Vacant(e) => {
+                KEPT[0].fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                KEPT[1].fetch_add(bytes.len() as u64, std::sync::atomic::Ordering::Relaxed);
+                let arc = Arc::new(Shader {
+                    stage,
+                    hash: full.to_hex()[..16].to_owned(),
+                    container: bytes.to_vec(),
+                    ambient: if stage == "compute" {
+                        crate::ambient_rdna1::role(bytes)
+                    } else {
+                        None
+                    },
+                    translated: OnceLock::new(),
+                    quad: OnceLock::new(),
+                });
+                e.insert(arc.clone());
+                arc
+            }
+        }
+    };
+    // Track outside the SHADERS lock: eviction re-acquires SHADERS.
+    track_shader_key(key);
+    arc
 }
 
 /// A translated shader and the console resources its code reads.
@@ -1137,5 +1252,300 @@ mod stream_tests {
         // Checked arithmetic still rejects wrapped offsets and ends.
         assert_eq!(subobject_end(usize::MAX, 8, 4, usize::MAX), None);
         assert_eq!(subobject_end(usize::MAX - 3, 8, 4, usize::MAX), None);
+    }
+}
+
+#[cfg(test)]
+mod shader_cache_eviction_tests {
+    use super::*;
+    use std::sync::Arc;
+
+    /// Serializes tests that mutate shared cache statics (`SHADERS`,
+    /// `SHADER_ORDER`, `SHADER_SET`).
+    static TEST_LOCK: std::sync::LazyLock<std::sync::Mutex<()>> =
+        std::sync::LazyLock::new(|| std::sync::Mutex::new(()));
+
+    /// Resets all shader cache statics for test isolation.
+    /// Caller must hold [`TEST_LOCK`].
+    fn reset_statics() {
+        *SHADERS.lock().unwrap_or_else(|e| e.into_inner()) = None;
+        *SHADER_ORDER.lock().unwrap_or_else(|e| e.into_inner()) = VecDeque::new();
+        SHADER_SET.lock().unwrap_or_else(|e| e.into_inner()).clear();
+    }
+
+    #[test]
+    fn shader_dedup_returns_same_arc() {
+        let _guard = TEST_LOCK.lock().unwrap();
+        reset_statics();
+
+        let bytes1 = b"shader-container-one";
+        let bytes2 = b"shader-container-two";
+        let key1 = *blake3::hash(bytes1).as_bytes();
+        let key2 = *blake3::hash(bytes2).as_bytes();
+
+        let arc1 = shader_hashed("vertex", bytes1, blake3::hash(bytes1));
+        let arc1_again = shader_hashed("vertex", bytes1, blake3::hash(bytes1));
+        let arc2 = shader_hashed("vertex", bytes2, blake3::hash(bytes2));
+
+        assert!(
+            Arc::ptr_eq(&arc1, &arc1_again),
+            "same bytes should return the same Arc"
+        );
+        assert!(
+            !Arc::ptr_eq(&arc1, &arc2),
+            "different bytes should return different Arcs"
+        );
+        assert!(
+            SHADER_SET.lock().unwrap().contains(&key1),
+            "key1 should be tracked"
+        );
+        assert!(
+            SHADER_SET.lock().unwrap().contains(&key2),
+            "key2 should be tracked"
+        );
+    }
+
+    #[test]
+    fn eviction_keeps_under_cap() {
+        let _guard = TEST_LOCK.lock().unwrap();
+        reset_statics();
+
+        // Insert 200 unique containers (well under DEFAULT_MAX_SHADERS = 4096)
+        for i in 0..200u32 {
+            let bytes = format!("container-{i:04}").into_bytes();
+            shader_hashed("vertex", &bytes, blake3::hash(&bytes));
+        }
+
+        let order = SHADER_ORDER.lock().unwrap_or_else(|e| e.into_inner());
+        assert_eq!(order.len(), 200, "expected 200 tracked entries");
+        drop(order);
+
+        let set = SHADER_SET.lock().unwrap_or_else(|e| e.into_inner());
+        assert_eq!(set.len(), 200);
+
+        let shaders = SHADERS.lock().unwrap_or_else(|e| e.into_inner());
+        assert_eq!(shaders.as_ref().unwrap().len(), 200);
+    }
+
+    #[test]
+    fn in_use_shader_not_evicted() {
+        let _guard = TEST_LOCK.lock().unwrap();
+        reset_statics();
+
+        // Insert one shader and keep an external Arc reference
+        let bytes = b"in-use-shader";
+        let external = shader_hashed("vertex", bytes, blake3::hash(bytes));
+        assert_eq!(
+            Arc::strong_count(&external),
+            2,
+            "external Arc plus cache entry = 2 strong refs"
+        );
+
+        // Insert many more to trigger eviction
+        for i in 0..5000u32 {
+            let bytes = format!("filler-{i:04}").into_bytes();
+            shader_hashed("vertex", &bytes, blake3::hash(&bytes));
+        }
+
+        // The in-use shader should still be in the cache
+        let shaders = SHADERS.lock().unwrap_or_else(|e| e.into_inner());
+        let map = shaders.as_ref().unwrap();
+        assert!(
+            map.contains_key(blake3::hash(bytes).as_bytes()),
+            "in-use shader should not be evicted"
+        );
+        drop(shaders);
+        // The external reference keeps it alive
+        assert_eq!(
+            Arc::strong_count(&external),
+            2,
+            "external Arc plus cache entry = 2 strong refs"
+        );
+    }
+
+    #[test]
+    fn duplicate_key_not_tracked_twice() {
+        let _guard = TEST_LOCK.lock().unwrap();
+        reset_statics();
+
+        let bytes = b"duplicate-container";
+        let key = *blake3::hash(bytes).as_bytes();
+
+        shader_hashed("vertex", bytes, blake3::hash(bytes));
+        shader_hashed("vertex", bytes, blake3::hash(bytes)); // second lookup = cache hit
+
+        let order = SHADER_ORDER.lock().unwrap_or_else(|e| e.into_inner());
+        assert_eq!(order.len(), 1, "expected 1 tracked entry for duplicate");
+        drop(order);
+
+        let set = SHADER_SET.lock().unwrap_or_else(|e| e.into_inner());
+        assert_eq!(set.len(), 1, "expected 1 set entry for duplicate");
+        assert!(set.contains(&key), "duplicate key should be in the set");
+    }
+
+    #[test]
+    fn eviction_terminates_when_all_entries_in_use() {
+        let _guard = TEST_LOCK.lock().unwrap();
+        reset_statics();
+
+        // Insert one shader and keep an external Arc reference (strong_count = 2).
+        let bytes = b"in-use-shader";
+        let external = shader_hashed("vertex", bytes, blake3::hash(bytes));
+        assert_eq!(
+            Arc::strong_count(&external),
+            2,
+            "external Arc plus cache entry = 2 strong refs"
+        );
+
+        // Insert fillers one at a time and drop each Arc immediately, so each
+        // filler has strong_count = 1 (cache only) right after insertion.
+        for i in 0..4100u32 {
+            let b = format!("filler-{i:04}").into_bytes();
+            let _filler = shader_hashed("vertex", &b, blake3::hash(&b));
+        }
+
+        // Cache now has 4101 entries: in-use-shader (strong_count = 2) +
+        // 4100 fillers (strong_count = 1 each).
+        // Insert trigger to trigger eviction.
+        let trigger = shader_hashed("vertex", b"trigger", blake3::hash(b"trigger"));
+
+        // After eviction, fillers should be evicted and cache under cap.
+        let order = SHADER_ORDER.lock().unwrap_or_else(|e| e.into_inner());
+        assert!(
+            order.len() <= max_shaders(),
+            "cache should not exceed cap after eviction, got {}",
+            order.len()
+        );
+        drop(order);
+
+        // The trigger shader must still be present.
+        let shaders = SHADERS.lock().unwrap_or_else(|e| e.into_inner());
+        let map = shaders.as_ref().unwrap();
+        assert!(
+            map.contains_key(blake3::hash(b"trigger").as_bytes()),
+            "trigger shader should be present after insertion"
+        );
+        drop(shaders);
+
+        // The in-use shader must still be present (not evicted).
+        let shaders = SHADERS.lock().unwrap_or_else(|e| e.into_inner());
+        let map = shaders.as_ref().unwrap();
+        assert!(
+            map.contains_key(blake3::hash(bytes).as_bytes()),
+            "in-use shader should not be evicted even when all others are active"
+        );
+        drop(external);
+        drop(trigger);
+    }
+
+    #[test]
+    fn cache_exceeds_limit_when_all_entries_referenced() {
+        let _guard = TEST_LOCK.lock().unwrap();
+        reset_statics();
+
+        // Insert N shaders and keep external refs for ALL of them so none
+        // can be evicted. The cache should temporarily exceed its limit.
+        const N: usize = 5000;
+        let mut externals: Vec<Arc<Shader>> = Vec::new();
+        for i in 0..N as u32 {
+            let b = format!("always-referenced-{i:04}").into_bytes();
+            externals.push(shader_hashed("vertex", &b, blake3::hash(&b)));
+        }
+
+        // All N entries are referenced externally, so none can be evicted.
+        // The cache temporarily exceeds its 4096 cap.
+        let order = SHADER_ORDER.lock().unwrap_or_else(|e| e.into_inner());
+        assert!(
+            order.len() == N,
+            "expected all {} entries tracked, got {}",
+            N,
+            order.len()
+        );
+        drop(order);
+
+        // Now drop all external refs. Next insertion should trigger eviction
+        // and bring the cache back under cap.
+        drop(externals);
+
+        let b = b"new-shader-after-cleanup";
+        shader_hashed("vertex", b, blake3::hash(b));
+
+        let order = SHADER_ORDER.lock().unwrap_or_else(|e| e.into_inner());
+        assert!(
+            order.len() <= max_shaders(),
+            "cache should return under cap after entries become unreferenced, got {}",
+            order.len()
+        );
+    }
+
+    #[test]
+    fn eviction_evicts_only_unreferenced_entries() {
+        let _guard = TEST_LOCK.lock().unwrap();
+        reset_statics();
+
+        // Insert 10 referenced shaders and keep external Arc references
+        let mut referenced: Vec<Arc<Shader>> = Vec::new();
+        for i in 0..10u32 {
+            let b = format!("ref-{i:04}").into_bytes();
+            referenced.push(shader_hashed("vertex", &b, blake3::hash(&b)));
+        }
+
+        // Insert 4100 unreferenced shaders, dropping each Arc immediately
+        for i in 0..4100u32 {
+            let b = format!("unref-{i:04}").into_bytes();
+            let _ = shader_hashed("vertex", &b, blake3::hash(&b));
+        }
+
+        // Cache should be under cap after eviction
+        let order = SHADER_ORDER.lock().unwrap_or_else(|e| e.into_inner());
+        assert!(
+            order.len() <= max_shaders(),
+            "cache should be under cap after mixed eviction, got {}",
+            order.len()
+        );
+        drop(order);
+
+        // All referenced shaders must still be present
+        let shaders = SHADERS.lock().unwrap_or_else(|e| e.into_inner());
+        let map = shaders.as_ref().unwrap();
+        for i in 0..10u32 {
+            let b = format!("ref-{i:04}").into_bytes();
+            assert!(
+                map.contains_key(blake3::hash(&b).as_bytes()),
+                "referenced shader ref-{i:04} should not be evicted"
+            );
+        }
+        drop(shaders);
+
+        drop(referenced);
+    }
+
+    #[test]
+    fn eviction_preserves_dedup_under_cap() {
+        let _guard = TEST_LOCK.lock().unwrap();
+        reset_statics();
+
+        let bytes = b"dedup-test";
+        let arc1 = shader_hashed("vertex", bytes, blake3::hash(bytes));
+        let arc2 = shader_hashed("vertex", bytes, blake3::hash(bytes));
+
+        assert!(
+            Arc::ptr_eq(&arc1, &arc2),
+            "same bytes must return the same Arc for dedup"
+        );
+
+        // Insert more to push toward cap but not exceed it
+        for i in 0..100u32 {
+            let b = format!("spacer-{i:04}").into_bytes();
+            shader_hashed("vertex", &b, blake3::hash(&b));
+        }
+
+        // Dedup entry must still be present
+        let shaders = SHADERS.lock().unwrap_or_else(|e| e.into_inner());
+        let map = shaders.as_ref().unwrap();
+        assert!(
+            map.contains_key(blake3::hash(bytes).as_bytes()),
+            "dedup entry should remain under cap"
+        );
     }
 }
