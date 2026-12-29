@@ -1,5 +1,7 @@
 # Maintaining the backlog issues (`#2714` and `#2704`)
 
+> **Upstream documentation:** this page describes the backlog process of the upstream larpcity/larp project (issues `#2714` and `#2704` there), preserved for provenance. It does not govern this repository.
+
 There are two backlog issues on larpcity/larp:
 
 - **Issue 2714, "Backlog: open issues grouped into fixes (start here)".** It lists every open issue exactly once. Each issue is in a cluster under Fix next (with what to fix and where), under In flight (it has an open PR), under Waiting on reporter, or under Not bugs.

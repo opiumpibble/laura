@@ -1,5 +1,7 @@
 # Releases — which one do I download?
 
+> **Upstream documentation:** this page describes the release channels of LarpCity, the upstream project in LAURA's lineage. It is preserved for provenance. This repository (LAURA) publishes source only and has no releases of its own; prebuilt AURA packages are on the [upstream AURA releases page](https://github.com/nogueiraaaabb/aura/releases). See the [root README](../README.md).
+
 **LarpCity** releases are on [GitHub](https://github.com/larpcity/larp/releases) and mirrored (same files) on the [LarpCity mirror on Codeberg](https://codeberg.org/gamingwithhomie/larp/releases). Current LarpCity builds show `LarpCity vX.Y.Z` after the game's title in the window's title bar (LarpCity releases before v1.2.4 showed `larp NN fps` with no version; a build you compile yourself shows `LarpCity dev`). Builds of CNF's original `larp` and of other forks (`larp-amd`, `VIda-LARP`, `larp-amd-linux`, Darner, ...) are published by their own projects, not here.
 
 ## Channels

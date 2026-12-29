@@ -1,5 +1,7 @@
 # Frequently Asked Questions (Community Q&A)
 
+> **Upstream documentation:** inherited from LarpCity; package paths (`Larp\`, `series-s.cmd` / `series-x.cmd`) and release links describe the LarpCity distribution. LAURA's own package is [`distro/AURA/`](../distro/AURA/) (`aura.cmd`); see the [root README](../README.md). The technical answers apply to LAURA as well.
+
 Answers to the most common questions from Reddit and GitHub Issues.
 
 ---

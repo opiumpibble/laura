@@ -1,5 +1,7 @@
 # Setup, Quick Start & Save Migration Guide
 
+> **Upstream documentation:** this guide was inherited from LarpCity and describes its package (`Larp\` folder, `series-s.cmd` / `series-x.cmd`, LarpCity releases). LAURA's own package is [`distro/AURA/`](../distro/AURA/) (`aura.cmd`; see [`distro/AURA/README.txt`](../distro/AURA/README.txt)). The technical descriptions of the compatibility layer apply to LAURA as well; see the [root README](../README.md).
+
 > **Important:** This repository (**LarpCity**, `github.com/larpcity/larp`) contains **only** the open-source `larp.exe` compatibility layer (`GPL-3.0-or-later`). It contains **no** game files, assets, or proprietary SDK DLLs.
 
 ---

@@ -1,5 +1,7 @@
 # Controls, Mouse & Keyboard, DualSense & Trainer Guide
 
+> **Upstream documentation:** inherited from LarpCity. The input systems described apply to LAURA as well; package paths (`Larp\`) and third-party mod tools mentioned in the trainer section are from the upstream project — LAURA does not distribute or endorse any of them. See the [root README](../README.md).
+
 ---
 
 ## 1. Mouse & Keyboard (`LARP_CONTROLS=auto|mnk|pad`)
