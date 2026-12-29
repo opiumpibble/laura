@@ -106,24 +106,80 @@ use windows::Win32::Graphics::Dxgi::Common::*;
 use windows::core::{Interface, PCSTR, s};
 
 use crate::askwhy::{Ask, Who};
-use crate::host::{HostList, host, transition};
+use crate::host::{HostList, host, host_if_initialized, transition};
 use crate::sparse::{Class, Span, Sparse};
 
 /// The pool's size, `LARP_RT_POSITIONS_MB` (MiB, 1 to 4095: a pool offset is a dword),
 /// default [`POOL_MB`]. The triangles alive are not known before a run counts them; the report
 /// says the pool's most used.
+///
+/// When `LARP_RT_POSITIONS_MB` is unset, the pool is auto-sized from the host's
+/// dedicated video memory: 384 MiB on cards under 8 GB, 512 MiB on 8 GB and up.
+/// A copy is 36 bytes per triangle; the pool holds every bottom level's triangle
+/// positions for software ray tracing on GTX 16.
+///
+/// The existing default of 512 MiB is preserved for cards with 8 GB VRAM and up,
+/// and when VRAM cannot be queried. For a GTX 1660 Super (6 GB VRAM), 384 MiB
+/// reserves roughly 6.4% of dedicated memory for position copies while leaving
+/// headroom for the game's own allocations. Override with `LARP_RT_POSITIONS_MB`
+/// if a workload requires more.
 fn pool_bytes() -> u64 {
-    let mb = std::env::var("LARP_RT_POSITIONS_MB")
+    if let Some(mb) = std::env::var("LARP_RT_POSITIONS_MB")
         .ok()
         .and_then(|v| v.trim().parse::<u64>().ok())
         .filter(|&mb| (1..4096).contains(&mb))
+    {
+        return mb << 20;
+    }
+    // Auto-size from dedicated video memory when the host is known.
+    let auto_mb = host_if_initialized()
+        .and_then(|h| Some(h.adapter_memory()))
+        .filter(|&b| b > 0)
+        .map(|bytes| {
+            let gb = bytes >> 30;
+            if gb < 8 { 384 } else { 512 }
+        })
         .unwrap_or(POOL_MB);
-    mb << 20
+    auto_mb << 20
 }
 
 /// [`pool_bytes`] by default. Not measured: the triangles alive (a copy is 36 bytes a
 /// triangle). Host structures were 144.1 MB in one run and 229.4 MB in another.
 const POOL_MB: u64 = 512;
+
+/// High-water mark of pool bytes used, for diagnostics.
+static POOL_USED_HIGH: AtomicU64 = AtomicU64::new(0);
+/// Total pool allocation failures (out of slots), for diagnostics.
+static POOL_ALLOC_FAILS: AtomicU64 = AtomicU64::new(0);
+
+/// Records the pool's high-water mark after any allocation.
+fn record_pool_used(used: u64) {
+    let mut cur = POOL_USED_HIGH.load(Ordering::Relaxed);
+    while used > cur
+        && POOL_USED_HIGH
+            .compare_exchange_weak(cur, used, Ordering::Relaxed, Ordering::Relaxed)
+            .is_err()
+    {
+        cur = POOL_USED_HIGH.load(Ordering::Relaxed);
+    }
+}
+
+/// Returns the pool's high-water mark in bytes.
+#[cfg(feature = "diagnostics")]
+pub(crate) fn pool_used_high() -> u64 {
+    POOL_USED_HIGH.load(Ordering::Relaxed)
+}
+
+/// Records a pool allocation failure.
+pub(crate) fn record_pool_alloc_fail() {
+    POOL_ALLOC_FAILS.fetch_add(1, Ordering::Relaxed);
+}
+
+/// Returns the number of pool allocation failures.
+#[cfg(feature = "diagnostics")]
+pub(crate) fn pool_alloc_fails() -> u64 {
+    POOL_ALLOC_FAILS.load(Ordering::Relaxed)
+}
 
 /// The pool's chunk where it is a reserved buffer ([`Sparse`]): its ranges are taken first fit
 /// ([`Runs`]), so what is in use lies low, and a chunk of several tiles is mapped in one go.
@@ -419,6 +475,7 @@ impl Pool {
         let at = self.free.take(len)?;
         self.used += len;
         self.most = self.most.max(self.used);
+        record_pool_used(self.most);
         if array {
             self.arrays += 1;
             self.array_bytes += len;
@@ -471,6 +528,7 @@ fn allocate(len: u64, triangles: u64, array: bool) -> Option<Arc<Range>> {
         Some(Arc::new(r))
     });
     if r.is_none() {
+        record_pool_alloc_fail();
         POS[if array { X_ARRAYS_REFUSED } else { X_REFUSED }].fetch_add(1, Ordering::Relaxed);
     }
     r
@@ -4756,7 +4814,7 @@ fn positions_report(frames: f64, delta: &[u32]) {
          frame: copies written {:.2} (in their own range again {:.2}) with {:.0} triangles, copies of a copy {:.2}, \
          copies refused (no room) {:.2}, instance arrays written {:.2}, arrays refused (no room: no host top level) \
          {:.2}, arrays made anew at another place for a top level that had one {:.2} (must be 0); instances whose bottom level has a copy {:.1}, whose bottom level has a host structure without one \
-         {:.1}; read by replacements, lanes per frame: {}; at the facing test {:.0}, passing it {:.0}",
+         {:.1}; read by replacements, lanes per frame: {}; at the facing test {:.0}, passing it {:.0}; pool allocation failures: {}",
         mb(size),
         mb(used),
         mb(most),
@@ -4775,6 +4833,7 @@ fn positions_report(frames: f64, delta: &[u32]) {
         blocks.join("; "),
         f64::from(d(12)) / frames,
         f64::from(d(13)) / frames,
+        pool_alloc_fails(),
     );
 }
 
