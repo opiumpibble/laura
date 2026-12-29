@@ -34,7 +34,7 @@ if ($opt['frame_rate'] -notin '30', '40', '60') {
     throw "${ini}: frame_rate is 30, 40 or 60, not $($opt['frame_rate'])"
 }
 if ($opt['stream_budget'] -notmatch '^(default|[1-9][0-9]{0,6})$') {
-    throw "${ini}: stream_budget is default or a number of MB (as 2000), not $($opt['stream_budget'])"
+    throw "${ini}: stream_budget is default or a number of MiB (as 2000), not $($opt['stream_budget'])"
 }
 
 # Only these switches: none taken over from the shell this is started in.

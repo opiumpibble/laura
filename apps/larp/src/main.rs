@@ -149,15 +149,17 @@ enum Command {
         #[arg(long, value_enum)]
         console: Option<Console>,
         /// The title's budget for streamed memory (texture levels and
-        /// geometry) in MB, in place of the one it sets for the console it
+        /// geometry) in MiB, in place of the one it sets for the console it
         /// sees: for a card with less memory than that console. Lower
-        /// only; the title drops levels to fit.
-        #[arg(long, value_name = "MB", value_parser = parse_budget_mb)]
+        /// only; the title drops levels to fit. Left out on a card with
+        /// under 10 GB of its own memory, a budget is picked for the card
+        /// (`larp_gpu` `auto_stream_budget`).
+        #[arg(long, value_name = "MiB", value_parser = parse_budget_mb)]
         stream_budget: Option<u64>,
-        /// The budget of the card's memory the layer goes by, in MB, in
+        /// The budget of the card's memory the layer goes by, in MiB, in
         /// place of the system's where it is lower: for a card other
         /// programs share, or to run as a smaller card.
-        #[arg(long, value_name = "MB", value_parser = parse_budget_mb)]
+        #[arg(long, value_name = "MiB", value_parser = parse_budget_mb)]
         card_budget: Option<u64>,
         /// Arguments for the title, after `--` (it reads the whole command
         /// line; a title that relaunches itself passes some).
@@ -202,12 +204,12 @@ const MAX_BUDGET_MB: u64 = 1_048_576;
 fn parse_budget_mb(value: &str) -> Result<u64, String> {
     let mb = value
         .parse::<u64>()
-        .map_err(|_| format!("budget must be a positive integer in MB (1..={MAX_BUDGET_MB})"))?;
+        .map_err(|_| format!("budget must be a positive integer in MiB (1..={MAX_BUDGET_MB})"))?;
     if (1..=MAX_BUDGET_MB).contains(&mb) {
         Ok(mb)
     } else {
         Err(format!(
-            "budget must be a positive integer in MB (1..={MAX_BUDGET_MB})"
+            "budget must be a positive integer in MiB (1..={MAX_BUDGET_MB})"
         ))
     }
 }
