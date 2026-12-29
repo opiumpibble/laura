@@ -1,23 +1,22 @@
-# Peer-review merge model: any maintainer in @larpcity/maintainers can review,
-# approve, and queue PRs once CI is green (GitHub enforces no self-approval).
-* @gamingwithhomie @larpcity/maintainers @ZerefDragnee1l @vanya890 @ambrosia-works @SteamEngineAmur @ExzoTikStyle @Logan1h @prikhi @erdtreefaithful @owsware @aptenstudio @Kal0s-design @kadiratesdev @smacket-dev @MertBak
+# LAURA repository owner. Upstream projects (larpcity/larp, nogueiraaaabb/aura) have
+# their own governance; their maintainers are not reviewers of this fork.
+* @opiumpibble
 
 # Strictly repository-admin only (CI/workflows, build scripts, cargo config,
-# dependencies, executable launcher/shell scripts, and PR #376 blob scoping).
-/.github/ @gamingwithhomie
-**/.cargo/ @gamingwithhomie
-**/Cargo.toml @gamingwithhomie
-/Cargo.lock @gamingwithhomie
-**/build.rs @gamingwithhomie
-/docs/launchers/ @gamingwithhomie
-/linux/ @gamingwithhomie
-*.bat @gamingwithhomie
-*.cmd @gamingwithhomie
-*.ps1 @gamingwithhomie
-*.sh @gamingwithhomie
-/crates/larp-gpu/src/pipeline/blobs.rs @gamingwithhomie
+# dependencies, executable launcher/shell scripts, and PSO blob scoping).
+/.github/ @opiumpibble
+**/.cargo/ @opiumpibble
+**/Cargo.toml @opiumpibble
+/Cargo.lock @opiumpibble
+**/build.rs @opiumpibble
+/docs/launchers/ @opiumpibble
+*.bat @opiumpibble
+*.cmd @opiumpibble
+*.ps1 @opiumpibble
+*.sh @opiumpibble
+/crates/larp-gpu/src/pipeline/blobs.rs @opiumpibble
 
-# Shader & replacement-shader changes (Cache: PARTIAL/FULL) — require admin or shader reviewer sign-off
+# Shader & replacement-shader changes (Cache: PARTIAL/FULL) — require owner sign-off
 # so cache-invalidating PRs are batched into the planned Cache: FULL milestone.
-/crates/larp-shader/ @gamingwithhomie @larpcity/shader-reviewers @vanya890 @owsware @aptenstudio @SteamEngineAmur
-/shaders/ @gamingwithhomie @larpcity/shader-reviewers @vanya890 @owsware @aptenstudio
+/crates/larp-shader/ @opiumpibble
+/shaders/ @opiumpibble

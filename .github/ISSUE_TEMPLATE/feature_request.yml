@@ -23,10 +23,10 @@ body:
     id: scope
     attributes:
       label: Target Platform
+      description: LAURA targets NVIDIA GPUs on Windows; the engine underneath also has vendor-gated AMD and Linux/Wine paths from upstream.
       options:
-        - All platforms
         - Windows (NVIDIA)
-        - Windows (AMD)
-        - Linux / Proton / SteamOS
+        - Engine-wide (any platform the engine supports)
+        - Unsure
     validations:
       required: true

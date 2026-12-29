@@ -24,9 +24,9 @@
 - **Shader / GPU spec check:** *(for `larp-shader/` or `larp-gpu/`: confirm wave32 NVIDIA + wave64 AMD impact, D3D12 Debug Layer / Vulkan validation / DRED status)*
 
 ## Target Track & Risk Scope
-- [ ] Safe for **Windows NVIDIA [Stable]** (`main`)
-- [ ] AMD-specific (vendor-gated or targets `amd-test`)
-- [ ] Linux / Proton-specific (gated behind `on_wine()` or `linux/` scripts)
+- [ ] Safe for **Windows NVIDIA** (`main`, LAURA's target platform)
+- [ ] AMD-specific (vendor-gated behind `is_amd()`)
+- [ ] Linux / Wine-specific (gated behind `on_wine()`)
 
 ## Testing & Verification
 <!-- Be honest about what you actually ran — do not check boxes you deferred to CI -->
@@ -41,4 +41,4 @@
 - [ ] Every changed line reviewed by the author; no duplicate dependencies or broken `locales/*.json`
 - [ ] No binary files (`.exe`, `.dll`, `.pdb`), copyrighted game assets, dumps, or third-party repack links
 - [ ] Any `linux/*.sh` / `linux/*.env` edits use pure **LF** line endings
-- [ ] Preserves native Windows PSO blob scoping in `crates/larp-gpu/src/pipeline/blobs.rs` (PR #376)
+- [ ] Preserves native Windows PSO blob scoping in `crates/larp-gpu/src/pipeline/blobs.rs` (invariant from upstream PR #376)
